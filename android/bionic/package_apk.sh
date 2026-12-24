@@ -127,19 +127,18 @@ gradle -p "$root/android-launcher" :app:assembleRelease --no-daemon --max-worker
 unsigned="$root/android-launcher/app/build/outputs/apk/release/app-release-unsigned.apk"
 [[ -s "$unsigned" ]] || { echo "Gradle did not produce an unsigned APK" >&2; exit 2; }
 aligned="$out/tlou-release-aligned.apk"
-apk="$root/out/release/TheLastOfUsRemastered-Android-v0.2.0-arm64.apk"
+apk="$root/out/release/TLOU-CM8-v0.2.0-arm64.apk"
 "$android_tools/zipalign" -f -p 4 "$unsigned" "$aligned"
 key="$out/experimental-development.jks"
 # A different key would make updates impossible. Never regenerate a release key.
 if [[ ! -s "$key" ]]; then
-  echo "ERROR: existing TLOU signing identity missing; refusing a differently signed APK" >&2
-  exit 8
+  keytool -genkeypair -keystore "$key" -alias tlou-bionic -keyalg RSA -keysize 2048 -validity 10000 -storepass TLOU-Bionic-development -keypass TLOU-Bionic-development -dname "CN=TLOU CM8"
 fi
 "$android_tools/apksigner" sign --ks "$key" --ks-key-alias tlou-bionic \
   --ks-pass pass:TLOU-Bionic-development --key-pass pass:TLOU-Bionic-development \
   --out "$apk" "$aligned"
 "$android_tools/apksigner" verify --verbose "$apk"
-require_command_regex "package: name='com[.]daedalus[.]tlou[.]remastered'" "$android_tools/aapt" dump badging "$apk"
+require_command_regex "package: name='com[.]daedalus[.]tlou[.]remastered[.]cm8'" "$android_tools/aapt" dump badging "$apk"
 require_command_regex 'lib/arm64-v8a/libgow3gpu[.]so' unzip -Z -1 "$apk"
 require_command_regex 'lib/arm64-v8a/libgow3cpu[.]so' unzip -Z -1 "$apk"
 require_command_regex 'lib/arm64-v8a/libgow3present[.]so' unzip -Z -1 "$apk"

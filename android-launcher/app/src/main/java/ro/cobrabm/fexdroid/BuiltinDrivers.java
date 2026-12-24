@@ -87,6 +87,13 @@ final class BuiltinDrivers {
         try { gpu=renderer(); }
         catch(Throwable e) { return; } // unknown GPU: keep system default
         String name=gpu.toLowerCase(Locale.ROOT);
+        if(name.contains("mali")) {
+            SharedPreferences.Editor edit=p.edit();
+            if(!p.contains("resolution"))edit.putString("resolution","540");
+            if(!p.contains("fps_limit"))edit.putString("fps_limit","30");
+            edit.apply();
+            return;
+        }
         if(!name.contains("adreno"))return;
         boolean a8=name.matches(".*\\b8[0-9]{2}\\b.*");
         boolean a67=name.matches(".*\\b[67][0-9]{2}\\b.*");
